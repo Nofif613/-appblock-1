@@ -5,11 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q AppLocker.zip
+      - name: Unzip
+        run: |
+          ls -la
+          unzip -oq "$(ls *.zip | head -n1)"
+          D=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n1)")
+          echo "PROJ=$D" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.7 }
-      - run: cd AppLocker && gradle assembleDebug
+      - run: cd "$PROJ" && gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: AppLocker/app/build/outputs/apk/debug/app-debug.apk }
+        with:
+          name: apk
+          path: ${{ env.PROJ }}/app/build/outputs/apk/debug/app-debug.apk
