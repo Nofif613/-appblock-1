@@ -8,9 +8,16 @@ jobs:
       - name: Unzip
         run: |
           ls -la
-          unzip -oq "$(ls *.zip | head -n1)"
-          D=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n1)")
-          echo "PROJ=$D" >> $GITHUB_ENV
+          for f in *; do
+            if [ -f "$f" ] && unzip -tq "$f" >/dev/null 2>&1; then
+              echo "Found archive: $f"
+              unzip -oq "$f"
+              break
+            fi
+          done
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -n1)
+          echo "settings: $S"
+          echo "PROJ=$(dirname "$S")" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
